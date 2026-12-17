@@ -1,0 +1,35 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if exist requirements.txt pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build TRIS.exe with PyInstaller
+        run: pyinstaller --noconfirm --onefile --windowed --collect-all certifi --collect-all websockets TRIS.py
+
+      - name: Upload TRIS.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TRIS-Windows-EXE
+          path: dist/TRIS.exe
